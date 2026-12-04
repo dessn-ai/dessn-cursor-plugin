@@ -1,0 +1,40 @@
+# Keeps this repository in step with the Dessn plugin that Dessn's MCP serves (https://mcp.dessn.ai/plugins.git, the
+# release production runs): every hour, and on demand from the Actions tab, it rebuilds the Cursor plugin from it with
+# .github/sync/cursor-repo.mjs and commits when anything changed. Written by dessn's
+# packages/dessn-agent-plugin/cursor-repo.mjs: edit it there, not here.
+name: Sync from Dessn
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rebuild from Dessn's served plugin
+        run: |
+          set -eu
+          git clone --quiet --depth 1 https://mcp.dessn.ai/plugins.git "$RUNNER_TEMP/served"
+          node .github/sync/cursor-repo.mjs "$RUNNER_TEMP/out" --from "$RUNNER_TEMP/served/plugins/dessn" --kit .github/sync
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "$RUNNER_TEMP/out/." .
+      - name: Commit when it changed
+        run: |
+          set -eu
+          git add -A
+          if git diff --cached --quiet; then echo "Already in step"; exit 0; fi
+          version=$(node -p 'require("./.cursor-plugin/plugin.json").version')
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet -m "Dessn for Cursor $version (from mcp.dessn.ai)"
+          git push --quiet origin HEAD:main
+          echo "Pushed $version"
