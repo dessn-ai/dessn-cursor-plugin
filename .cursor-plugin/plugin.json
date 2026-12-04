@@ -1,0 +1,26 @@
+{
+  "name": "dessn",
+  "displayName": "Dessn",
+  "version": "1.0.153",
+  "description": "Visualize your codebase and build as a designer, not a dev.",
+  "author": {
+    "name": "Dessn",
+    "email": "service@dessn.ai",
+    "url": "https://www.dessn.com"
+  },
+  "homepage": "https://mcp.dessn.ai/install",
+  "repository": "https://github.com/dessn-ai/dessn-cursor-plugin",
+  "license": "MIT",
+  "keywords": [
+    "dessn",
+    "dessn mcp",
+    "dessn canvas",
+    "dessn design system",
+    "dessn user journeys",
+    "dessn design drift",
+    "dessn prototyping"
+  ],
+  "logo": "assets/logo-square.svg",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}
