@@ -92,7 +92,8 @@ export function cursorRepoFiles({ plugin = path.join(here, 'repo', 'plugins', 'd
   return files.sort((a, b) => a.path.localeCompare(b.path))
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === SELF) {
+// Real paths on both sides: through a symlinked folder argv[1] is the link's path and import.meta.url the target's (claude-repo.mjs, 12-04).
+if (process.argv[1] && fs.realpathSync(path.resolve(process.argv[1])) === fs.realpathSync(SELF)) {
   let [out, ...flags] = process.argv.slice(2)
   const opts = {}
   for (let i = 0; i < flags.length; i += 2) {
