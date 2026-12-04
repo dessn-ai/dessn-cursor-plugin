@@ -67,4 +67,3 @@ Each answer comes with a link to a Dessn page you can open, click through and sh
 ## License
 
 MIT. See [LICENSE](LICENSE).
-stale line for the sync test
