@@ -24,7 +24,8 @@ jobs:
       - name: Rebuild from Dessn's served plugin
         run: |
           set -eu
-          git clone --quiet --depth 1 https://mcp.dessn.ai/plugins.git "$RUNNER_TEMP/served"
+          # A static (dumb http) repository: no shallow clone; it holds one commit.
+          git clone --quiet https://mcp.dessn.ai/plugins.git "$RUNNER_TEMP/served"
           node .github/sync/cursor-repo.mjs "$RUNNER_TEMP/out" --from "$RUNNER_TEMP/served/plugins/dessn" --kit .github/sync
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -R "$RUNNER_TEMP/out/." .
