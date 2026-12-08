@@ -146,8 +146,8 @@ collections:
 A collection (`mock.data(name, rows)` in a data file, `collections.<name>`
 inside Convex, GraphQL and tRPC handlers) has `all()`, `get(id)`,
 `where(fields)`, `insert(row)`, `update(id, patch)`,
-`upsert(id, create, patch?)` and `remove(id)`. `insert` assigns no id, so
-set one; ids compare with `===`, and route params are strings. Each call's
+`upsert(id, create, patch?)` and `remove(id)`. `insert` assigns no id, so set
+one; ids compare with `===`, and route params are strings. Each call's
 arguments, answer and what it re-renders: dessn-mocks' `references/mock-api.md`,
 "Collections". An HTTP handler receives `{ url, params, options }` and has
 nothing else to read (no `body` or `request`): the request body is `options.body` (a string for
@@ -166,7 +166,7 @@ export default defineMock({ behaviors: [
     const at = new Date().toISOString()
     messages.insert({ id: `msg-${Date.now()}`, threadId: params.id, role: 'user', text, createdAt: at })
     return messages.insert({ id: `msg-${Date.now()}-r`, threadId: params.id, role: 'assistant',
-      text: `Here is a first pass at "${text}": ...`, createdAt: at })
+      text: `Here is a first draft of "${text}": ...`, createdAt: at })
   }),
   mock.patch('/api/tasks/:id', ({ params, options }) => tasks.update(params.id, JSON.parse(String(options?.body)))),
   mock.delete('/api/tasks/:id', ({ params }) => ({ ok: tasks.remove(params.id) })),
