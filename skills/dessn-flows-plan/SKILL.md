@@ -64,8 +64,8 @@ The flow is fixed where it stands, so the person sees the one they asked about c
 
 - a link that goes elsewhere now: `canvas.updateArrow({ id, to: <frame id>, label })` re-attaches its end and keeps the arrow;
 - a step whose screen moved: `canvas.setRoute({ frameId, route })`, or the frame brought up to the current code
-  (`await f.catchUp()`: the Library's change applied in it with `git apply --3way` and recorded, so its reads say current;
-  or `repo.pull` and a merge);
+  (`await f.catchUp()` applies the Library's change in it with `git apply --3way`; the same diff applied by hand works too.
+  Once the frame holds the change, Dessn reads it current; or `repo.pull` and a merge);
 - a step the flow lacks: a frame of it beside the flow, `connect`ed in, then `canvas.arrangeFlow({ root: entry })`;
 - a step that no longer exists: say so on the board (a caption) or remove its frame and arrows, as they asked.
 
