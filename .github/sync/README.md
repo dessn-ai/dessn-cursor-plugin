@@ -14,8 +14,8 @@ Every other agent, with copy buttons: https://www.dessn.com/mcp
 
 ## Sign in
 
-Open **Cursor Settings › Tools & MCP**, find **dessn** and connect it. Your browser opens Dessn: sign in and press
-**Allow**. You need a Dessn account: signing in makes one, and a new account can start from a starter app.
+Open **Customize › MCPs** (in older Cursor, **Cursor Settings › Tools & MCP**) and press **Sign In** beside **dessn**.
+Your browser opens Dessn: sign in and press **Allow**. You need a Dessn account: signing in makes one, and a new account can start from a starter app.
 
 ## Try it
 
@@ -31,7 +31,7 @@ Each answer comes with a link to a Dessn page you can open, click through and sh
 
 - **The Dessn MCP** (`.mcp.json`): `https://mcp.dessn.ai/mcp`, signed in with your Dessn account.
 - **Skills** (`skills/`): `dessn` (start here), `dessn-design`, `dessn-board`, `dessn-audit`, `dessn-design-system`,
-  `dessn-sync` and `dessn-cloud-code`.
+  `dessn-sync`, `dessn-cloud-code`, and Dessn's how-tos as `dessn-*` skills.
 
 ## What it runs and what it reaches
 
