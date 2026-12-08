@@ -1,6 +1,6 @@
 ---
 name: dessn-taste
-description: Taste for a new design or a bold change on Dessn, where the app's design system decides little - a brief, directions side by side, a visual group at a time, and a look at each picture. Use when the person asks for a new page, a redesign, a fresh look, or directions to pick from.
+description: Taste for a new design or a bold change on Dessn, where the app's design system decides little - a brief, directions side by side, a visual group at a time, and a look at each picture. Use when the person asks for a new page, a redesign, a fresh look, or directions to pick from. A change to a screen the app has stays in the app's own design system (dessn-design, dessn-real-ui).
 ---
 
 # Taste: a new design, or a bold change

@@ -1,6 +1,6 @@
 ---
 name: dessn-real-ui
-description: Change an existing app's real UI in a Dessn frame - find the screen and the code behind it, write the change in a copy of its frame, check its build and picture, and put it beside the original. Use when the person asks to change, fix or try something on a real screen of their app rather than draw a new one.
+description: Change an existing app's real UI in a Dessn frame - find the screen and the code behind it, write the change in a copy of its frame, check its build and picture, and put it beside the original. Use when the person asks to change, fix or try something on a real screen of their app rather than draw a new one, or to design something the app already has (find its code first, as it may be there already). A new screen or a fresh look is dessn-design with dessn-taste.
 ---
 
 # Change an app's real UI in a frame

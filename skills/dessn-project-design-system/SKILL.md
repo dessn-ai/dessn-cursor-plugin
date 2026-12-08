@@ -1,6 +1,6 @@
 ---
 name: dessn-project-design-system
-description: A Dessn project's design system read for a job - the app's own components for a piece of UI with file, line, props and where each is used, its tokens by role, and its patterns, so a change reuses what the app has. Use before building or changing UI on Dessn, or when the person asks what components, colours or type the app uses.
+description: A Dessn project's design system read for a job - the app's own components for a piece of UI with file, line, props and where each is used, its tokens by role, and its patterns, so a change reuses what the app has. Use before building or changing UI on Dessn, or when the person asks what components, colours or type the app uses. A page that shows the design system is dessn-design-system.
 ---
 
 # A project's design system
