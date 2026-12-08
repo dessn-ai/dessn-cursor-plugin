@@ -89,6 +89,7 @@ Notes:
 - `agents.wait(ids)` holds your program until every agent is done (in run 76 of 11-15 that was one 17.7-minute wait in which nothing else happened); with nothing else left to do it is the way to wait. `until: 'any'` returns at the first one done, `until: 'progress'` also at the first page one of them reports done; each entry is then the agent's result or where it is (`{ status: 'running', turn, progress }`). Act on what is done (save, look at its pages, send it a fix) and wait again on the rest. A program nearing its deadline reads the ones still going as `backgrounded`; wait again in a new program.
 - A second `setup.dataPlan` call makes again only what changed since the first (`reused` says what it kept), so calling it again after units write, or for a few pages (`surfaces`), costs seconds.
 - A data agent changes only its unit's files. A change that needs a restart (a new `mock.module` redirect) or sits in another unit's file is reported in its result, not made.
+- Restart when the app needs it, with data agents running: their calls wait for the engine to come back and go on, and what they wrote stays. There is no need to pause them or tell them first (a paused agent ends its turn with its unit unfinished).
 
 ## Reading a result
 

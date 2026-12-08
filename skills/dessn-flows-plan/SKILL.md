@@ -1,6 +1,6 @@
 ---
 name: dessn-flows-plan
-description: Mapping a user flow or journey on the canvas as a flow board, laid out by the library's buildFlow in one call from a plan you write as data (the steps by lane, how each is reached, the arrows) - the steps in order under the page's heading, numbered and captioned, with arrows, notes and where people may get stuck. A step that is a saved Library page or state (reach { state }, its route) is placed as it is, with its saved picture and no browser - four saved pages with layout and arrows in 10–19 s; buildFlow(plan, { pageId }) makes step 1's frame on an empty page. Only steps no saved page shows (a click, a typed value, an error) are driven, on a few Chromes at once (14–27 in 16–45 s). It keeps the plan as the project's flow and answers what it placed and what failed. Use when the person asks to map out, show or walk through a user flow, journey or storyboard (their main flow), or a feature's happy path with its edge cases, errors and empty states. Not for a single page, one of its states, or variants of it.
+description: Mapping a user flow or journey on the canvas as a flow board, laid out by the library's buildFlow in one call from a plan you write as data (the steps by lane, how each is reached, the arrows) - the steps in order under the page's heading, numbered and captioned, with arrows, notes and where people may get stuck. A step that is a saved Library page or state (reach { state }, its route) is placed as it is, with its saved picture and no browser - four saved pages with layout and arrows in 10–19 s; With no frame yet it makes step 1's on the person's page. Only steps no saved page shows (a click, a typed value, an error) are driven, on a few Chromes at once (14–27 in 16–45 s). It keeps the plan as the project's flow and answers what it placed and what failed. Use when the person asks to map out, show or walk through a user flow, journey or storyboard (their main flow), or a feature's happy path with its edge cases, errors and empty states. Not for a single page, one of its states, or variants of it.
 ---
 
 # Flow boards from a plan
@@ -35,6 +35,10 @@ A whole board is a few programs:
    return await (await skills.module('dessn-flows-plan')).buildFlow(plan, { pageId })     // no frame yet: step 1's is made from the Library
    ```
 
+   The board goes on the page the person is chatting on (this thread's page, `home` in `canvas.listPages`): that is where they
+   look for it. With no root and no `pageId`, `buildFlow` and `placeStoredFlow` put it there. A page that already holds work takes
+   it too: the board goes under what is there (§3, Where). Another page is for when they name one or ask for a new one.
+
 3. **Read its report** (§4): place what it couldn't, if you can make it show, in one more program.
 4. **Reply** with the report.
 
@@ -51,7 +55,7 @@ Library runs now), the turn's facts name them in `<stored_flows>` when the messa
 reads one whole.
 
 ```js
-return await (await skills.module('dessn-flows-plan')).placeStoredFlow('Checkout', { root: f.id })   // or { pageId } for a fresh entry frame
+return await (await skills.module('dessn-flows-plan')).placeStoredFlow('Checkout', { root: f.id })   // or { pageId } (left out: this thread's page) for a fresh entry frame
 ```
 
 places one in a call: on its build (`current: true`) each frame goes up from its frozen state with no Chrome and no plan to

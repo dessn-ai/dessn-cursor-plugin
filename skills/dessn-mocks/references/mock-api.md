@@ -136,6 +136,27 @@ mock.graphql.persisted(...)      // persisted queries: graphql-persisted.d.ts
 - `session.update('current', { signedIn: false })` signs the frame out. Full fixtures: `references/authoring-contract.md`,
   "Session, auth and state fixtures".
 
+## Server-written page data (`mock.document`)
+
+What a server writes into the page it renders, read at boot instead of asked of the network: a JSON island
+(`<script type="application/json" id="…">`), a `<meta>` it fills, `<html>`/`<body>` attributes, a global an inline
+script sets. A preview serves the app's own template, which holds none of them (or an empty placeholder), so declare them:
+
+```ts
+export const feedContext = mock.data('feedContext', [{ id: 'current', fan_id: 'f1c2', impersonator: null }])
+export default [
+  mock.document.island('mym-feed-context', feedContext, { row: 'current' }), // {"fan_id":"f1c2","impersonator":null}
+  mock.document.meta('csrf-token', 'mock-csrf'),
+  mock.document.attributes('body', { 'data-user-id': 'u_1' }),
+  mock.document.global('__INITIAL_STATE__', () => ({ user: users.get('me') })),
+]
+```
+
+A literal or a `mock.data` row is written into the served document ahead of its first script, so the page's own inline
+scripts read it too; every source (a function, a switch's pick) is written again before the app's entry runs and on each
+change of its collection. A row goes without its id field. A source that resolves to undefined (a switch option that
+removed the row) removes what was written: that is the dev server's shape, with no island. `types/@dessn/mocking/document.d.ts`.
+
 ## Every other module
 
 `types/@dessn/mocking/` holds one `.d.ts` per module, named for what it mocks: `rest`, `form`, `local-store` (localStorage,

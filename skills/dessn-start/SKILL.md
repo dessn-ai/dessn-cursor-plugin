@@ -56,7 +56,7 @@ A list of screens in chat alone names what they can't see; written findings go b
 
 ## Connect a client
 
-The Dessn MCP is hosted at `https://mcp.dessn.ai/mcp` (Streamable HTTP, OAuth): a client that supports remote MCP with OAuth finds the sign-in by itself, and the person presses Allow on Dessn's consent page. Claude Code, Codex and Gemini CLI: one line in the person's own terminal adds Dessn and its design skills to each and opens the sign-in, `curl -fsSL https://mcp.dessn.ai/install.sh | sh` (Windows PowerShell: `irm https://mcp.dessn.ai/install.ps1 | iex`). Wrong account: `dessn_whoami` says who this connection is, `dessn_signOut` switches. Each client's own lines (Cursor, VS Code, claude.ai, ChatGPT, cloud agents and CI), an earlier address, a lost sign-in: topic `connect`.
+The Dessn MCP is hosted at `https://mcp.dessn.ai/mcp` (Streamable HTTP, OAuth): a client that supports remote MCP with OAuth finds the sign-in by itself, and the person presses Allow on Dessn's consent page. Claude Code, Codex and Gemini CLI: one line in the person's own terminal adds Dessn and its design skills to each and opens the sign-in, `curl -fsSL https://mcp.dessn.ai/install.sh | sh` (Windows PowerShell: `irm https://mcp.dessn.ai/install.ps1 | iex`). Wrong account: `dessn_whoami` says who this connection is, `dessn_signOut` switches. Each client's own lines (Cursor, VS Code, Antigravity, claude.ai, ChatGPT, cloud agents and CI), an earlier address, a lost sign-in: topic `connect`.
 
 ## Which tools take which link
 
