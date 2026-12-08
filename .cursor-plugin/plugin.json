@@ -20,7 +20,7 @@
     "dessn design drift",
     "dessn prototyping"
   ],
-  "logo": "assets/logo-square.svg",
+  "logo": "assets/logo-square.png",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json"
 }

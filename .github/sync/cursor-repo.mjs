@@ -6,10 +6,13 @@
 //   .cursor-plugin/plugin.json   the Cursor manifest, its repository this one
 //   .mcp.json                    the Dessn MCP (Cursor reads it through the manifest; cursor.directory finds it by name)
 //   skills/                      the full plugin's skills, as Dessn's MCP serves them
-//   assets/                      the logos (the manifest's logo is the square one, on its orange plate)
+//   assets/                      the logos; the manifest's logo is logo-square.png from the kit (cursor/logo-square.png,
+//                                www.dessn.com/brand/dessn-icon-512.png: the square mark on its orange plate, 512 px). A PNG,
+//                                because Grok's directory (which reads this manifest) showed the SVG teal with black strokes
+//                                (Lucie, 12-08); the served plugin carries text only, so the PNG rides in the kit.
 //   README.md                    cursor/README.md with the store copy's blocks from the full plugin's README
 //   LICENSE                      MIT
-//   .github/                     this script, cursor/README.md and cursor/sync.yml, the workflow that keeps the
+//   .github/                     this script, cursor/README.md, cursor/logo-square.png and cursor/sync.yml, the workflow that keeps the
 //                                repository in step by itself
 //
 // Only these are copied, so the Claude Code session hook (session-fact.sh, session-start.md) and the Claude Code and
@@ -30,6 +33,8 @@ import { fileURLToPath } from 'node:url'
 const SELF = fileURLToPath(import.meta.url)
 const here = path.dirname(SELF)
 export const CURSOR_REPOSITORY = 'https://github.com/dessn-ai/dessn-cursor-plugin'
+/** The listing's logo, in the kit beside README.md and sync.yml (see the header). */
+const LOGO_PNG = 'logo-square.png'
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 const jsonText = (value) => `${JSON.stringify(value, null, 2)}\n`
@@ -64,7 +69,8 @@ export function cursorRepoFiles({ plugin = path.join(here, 'repo', 'plugins', 'd
   const PLUGIN = plugin
   const manifest = readJson(path.join(PLUGIN, '.cursor-plugin', 'plugin.json'))
   // The full plugin's manifest names the Claude mirror and the folder's own .mcp.json; this one is its own repository.
-  Object.assign(manifest, { repository: CURSOR_REPOSITORY, skills: './skills/', mcpServers: './.mcp.json' })
+  Object.assign(manifest, { repository: CURSOR_REPOSITORY, skills: './skills/', mcpServers: './.mcp.json', logo: `assets/${LOGO_PNG}` })
+  const logoPng = fs.readFileSync(path.join(kit, LOGO_PNG))
   const mcp = readJson(path.join(PLUGIN, '.mcp.json'))
   // Cursor tells the transport from the url; the full plugin's "type": "http" is Claude Code's spelling.
   const servers = Object.fromEntries(Object.entries(mcp.mcpServers).map(([name, server]) => [name, { url: server.url }]))
@@ -78,6 +84,8 @@ export function cursorRepoFiles({ plugin = path.join(here, 'repo', 'plugins', 'd
     { path: '.github/sync/sync.yml', text: fs.readFileSync(path.join(kit, 'sync.yml'), 'utf8') },
     { path: '.github/sync/README.md', text: fs.readFileSync(path.join(kit, 'README.md'), 'utf8') },
     { path: '.github/sync/cursor-repo.mjs', text: fs.readFileSync(SELF, 'utf8') },
+    { path: `.github/sync/${LOGO_PNG}`, text: logoPng },
+    { path: `assets/${LOGO_PNG}`, text: logoPng },
   ]
   for (const dir of ['skills', 'assets']) {
     for (const entry of fs.readdirSync(path.join(PLUGIN, dir), { recursive: true, withFileTypes: true })) {
