@@ -62,10 +62,11 @@ say it (a route renamed, a link that now goes elsewhere, a screen gone). Their q
 
 The flow is fixed where it stands, so the person sees the one they asked about change:
 
-- a link that goes elsewhere now: `canvas.updateArrow({ pageId, id, to: <frame id>, label })` re-attaches its end and keeps the arrow;
-- a step whose screen moved: `canvas.setRoute({ frameId, route })`, or the frame brought up to the current code (the
-  `lib.git` recipe's `git apply --3way` in it, or `repo.pull` and a merge);
-- a step the flow lacks: a frame of it beside the flow, `connect`ed in, then `canvas.arrangeFlow({ pageId, root: entry })`;
+- a link that goes elsewhere now: `canvas.updateArrow({ id, to: <frame id>, label })` re-attaches its end and keeps the arrow;
+- a step whose screen moved: `canvas.setRoute({ frameId, route })`, or the frame brought up to the current code
+  (`await f.catchUp()`: the Library's change applied in it with `git apply --3way` and recorded, so its reads say current;
+  or `repo.pull` and a merge);
+- a step the flow lacks: a frame of it beside the flow, `connect`ed in, then `canvas.arrangeFlow({ root: entry })`;
 - a step that no longer exists: say so on the board (a caption) or remove its frame and arrows, as they asked.
 
 `buildFlow` lays a new board; it is for a flow the board does not have yet.

@@ -8,10 +8,12 @@ release, and customers' VMs seal them. The contract is `'@dessn/mocking'` as typ
   every other file there is a subpath or a module the index re-exports (`sse.d.ts` is `'@dessn/mocking/sse'`,
   `store.d.ts` the collections, `fetch.d.ts` the fetch layer, `behaviors.d.ts` everything on `mock`).
 - `types/dessn/index.d.ts` is `'dessn'`: `defineConfig` and every `DessnConfig` key with its doc.
-- Engines from 2026-12-04 on carry the same files at `/opt/nue-public/types/` on the VM, for the app's editor and grep.
+- On the VM the same files are at `/opt/nue-public/types/@dessn/mocking/` (`'@dessn/mocking'`, `index.d.ts` first) and
+  `/opt/nue-public/types/dessn/` (`'dessn'`), engines from 2026-12-04 on, for the app's editor and grep: the one
+  engine folder the app user reads (`dessn` itself is `bun /opt/nue-public/bin/dessn`).
 
 Contents: Collections · Which rule answers a request · GraphQL and Apollo · Streams and sockets · Sessions and
-signed-out routes · Every other module
+signed-out routes · Server-written page data · `__params` · Every other module
 
 ## Collections (`mock.data`)
 
@@ -156,6 +158,30 @@ A literal or a `mock.data` row is written into the served document ahead of its 
 scripts read it too; every source (a function, a switch's pick) is written again before the app's entry runs and on each
 change of its collection. A row goes without its id field. A source that resolves to undefined (a switch option that
 removed the row) removes what was written: that is the dev server's shape, with no island. `types/@dessn/mocking/document.d.ts`.
+
+## `__params`
+
+Three unrelated things carry this name; none needs the engine's files to read.
+
+- **A page context key** (server-rendered apps of dessn-engine's server-templates guides, and Inertia pages, in
+  `dessn.mocks/pages/`). In a dynamic route's pattern file (`users/{user}.context.json`, Inertia's `.props.json`), a list
+  of parameter objects is the route's frames: `"__params": [{"user": "2"}, {"user": "3"}]` gives `/users/2` and `/users/3`,
+  each reading that file (unless it has its own) with `{user}` in a `$data` reference's `where` set to its value
+  (`{"user": {"$data": "users", "where": {"id": "{user}"}, "first": true}}`). `dessn mock generate` writes it from the
+  first rows of the collection a detail page shows, keeping those whose page renders; `dessn templates context` writes
+  up to three ids. Edit the list to choose which records are frames. As an object in a page's context, the Blade
+  host lays it over the route parameters the URL gives (`request()->route('user')`) and the Rails host merges it into
+  the request's params: dessn-engine `references/server-templates-laravel.md` ("Page contexts") and
+  `server-templates-rails.md`.
+- **A local in a generated Next.js API-route mock.** A `*.generated.mock.ts` that answers a GET to the app's own Pages
+  Router API route (`pages/api/teams/[slug]/members.ts`) from the stand-in database builds `__params` from the request's
+  path (each dynamic segment by name; a catch-all as a list) and calls
+  `nextApiRoute(() => import('<route file>'), request, __params)`. The route's handler runs in the page with those params
+  in `req.query` beside the query string; when it throws, cannot load, or answers 401, 403 or a server error, the mock
+  answers its typed answer instead (`types/@dessn/mocking/next-api-route.d.ts`). The generated file is the whole of it;
+  edit it like any mock (an edit makes it yours).
+- **`$__params` in a Blade view's compiled PHP** is one of Livewire's internal variables: the Blade host leaves it out of
+  what a view reads, and it is no context key.
 
 ## Every other module
 
