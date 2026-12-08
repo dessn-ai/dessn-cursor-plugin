@@ -20,8 +20,7 @@ async () => {
   const f = await canvas.frame(copy.id)
   const [hit] = await f.files.grep('A little focus goes a long way', { glob: 'src/**' })
   const edit = await f.files.edit(hit.file, { oldString: 'A little focus goes a long way', newString: 'One thing at a time' })
-  await canvas.wait({ frameId: copy.id, until: 'pictured' })
-  await canvas.screenshot({ frameId: copy.id })
+  // no wait and no screenshot: the answer brings the edit's build, type check and picture (one still being taken: the next answer)
   await canvas.captionFrame({ frameId: copy.id, caption: 'The header asks for one thing at a time.' })   // what a person sees, not the file
   return { edit, at: `${hit.file}:${hit.line}` }
 }

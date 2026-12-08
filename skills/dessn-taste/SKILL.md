@@ -19,8 +19,7 @@ A frame is the app's code, so a new screen (a landing page, a pricing page) is a
 async () => {
   const base = (await canvas.frames({}))[0]
   const page = await canvas.cloneFrame({ sourceFrameId: base.id, title: 'Druk · landing', route: '/landing' })
-  await canvas.wait({ frameId: page.id, until: 'ready' })
-  const f = await canvas.frame(page.id)
+  const f = await canvas.frame(page.id)                     // no wait: a write waits for the new frame's VM itself
   await f.files.write('src/landing/Landing.jsx', '<the hero, scoped under .landing>')
   // …and the one line that routes /landing to it (the app's router, or its entry when it has none): f.files.edit
   return canvas.screenshot({ frameId: page.id })
