@@ -11,9 +11,9 @@ A Claude Design export is a reference, not code to ship: each screen becomes a f
 
 One `use_dessn` program per screen: copy one of the app's frames at the route the screen will have (`canvas.cloneFrame({ sourceFrameId, title: '<screen>', route })`), write the screen into the copy with the app's own components (`project.designSystem({ q })` finds them; `const f = await canvas.frame(copy.id)`, `f.files.write` and `f.files.edit`, topic `files`), caption it with what differs from the export (`canvas.captionFrame`), and end on `canvas.screenshot({ frameId: copy.id })` to compare its picture with the export. Read the export's HTML for its values (layout, copy, colours, type); build from the product's components, never paste the export's markup. One title over the rebuilt screens (`canvas.createTitle`) says where they came from.
 
-## Or ask Dessn's design agent
+## When the person asks for Dessn's design agent
 
-Dessn's design agent can rebuild them for you: `dessn_design_send` (topic `push`), which needs the `dessn:agent` permission.
+Dessn's design agent rebuilds them when the person asks for it: `dessn_design_send` (topic `push`), which needs the `dessn:agent` permission.
 
 ### In v1: one inline reference per screen
 

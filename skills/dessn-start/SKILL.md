@@ -31,7 +31,7 @@ async () => {
 
 A program past ~40 s answers `status: 'working'`: call `use_dessn` again with the same `page` and `key` and no `code` for its answer.
 
-Tools of their own, not in programs: `dessn_design_send` (Dessn's design agent makes the change for you: 3-10 minutes a run, the person's call; topic `push`), `dessn_pages_update` (a page itself: rename, folder, archive, bring back), `dessn_share` (who on the team sees a page), `dessn_projects_search` (no link yet), and this guide. Each legacy tool's listing names its method; it still does its job, one call at a time.
+Tools of their own, not in programs: `dessn_design_send` (hands the ask to Dessn's design agent when the person asks for that agent: 3-10 minutes a run; topic `push`), `dessn_pages_update` (a page itself: rename, folder, archive, bring back), `dessn_share` (who on the team sees a page), `dessn_projects_search` (no link yet), and this guide. Each legacy tool's listing names its method; it still does its job, one call at a time.
 
 A frame's code in a program: `f.files` reads and writes it, and `f.bash`, `f.git` and `f.nue` run and check it, now, on every frame this sign-in may write, whatever user its VM runs the project's code as (a template project's root VMs excepted). A refusal says why.
 
@@ -39,7 +39,7 @@ What Dessn gives an agent, in either way:
 
 - **Your code lives in the frame.** A frame holds the app's whole codebase and is yours to read and write in a use_dessn program (`const f = await canvas.frame(id)`, then `f.files.read`, `f.files.edit`): each edit answers its build in seconds, `canvas.screenshot` shows it, and the person presses Play and clicks through it. Push a local working tree onto a frame and take its change home as a patch, its commits or a bundle (`dessn_files_write`'s `patch`, `dessn_files_read`'s `diff`), so it stays 1:1 with the local code. That frame API is what Dessn is good at; HTML frames are for notes, annotations and visuals that are no page of the app (an OG image, a deck, a moodboard). How Dessn's own design agent designs: topic `design`.
 - **Real screens, not drawings.** A frame is a route of the app, built from its own components and data. A change to a screen, a state of it or a variation is a copy of its frame at the same route whose code you write (`canvas.cloneFrame`); a new screen (at a new route) or a component gallery is one the person asked for: in Dessn the person presses Play and clicks through it, and the change is code they can take home. An HTML note (`canvas.createHtml`) is drawn, not played: for notes and annotations, not app UI. Topic `board`.
-- **You do the design work**, each write in seconds; Dessn's design agent can do it for you instead (`dessn_design_send`).
+- **You do the design work**, each write in seconds. Dessn's design agent is there for when the person asks for it (`dessn_design_send`).
 - **Git both ways**, in detail: topics `files` and `implement-frame`.
 - **Any agent, local or in the cloud.** A remote MCP with OAuth: Claude Code, Codex, Cursor or VS Code on the person's computer, and cloud agents and web chats too (claude.ai, ChatGPT, Codex Cloud, Cursor's cloud agents). This connection writes a frame's code and captures a URL itself: a program's `f.files` reads and edits a frame in seconds, and you see the result at once. Dessn's design agent is another way, when the person asks for it (`dessn_design_send`).
 - **Taste where there is no system to lean on**: a new page, a bold redesign, directions side by side (topic `taste`).
@@ -78,7 +78,7 @@ More in topic `implement-frame`.
 
 ## Comments and changes in Dessn
 
-Design comments are the designers' feedback: `canvas.comments` reads them, `canvas.replyComment` answers one as the user's coding agent (people are notified), and `canvas.resolveComment` resolves it once the work is verified (topic `comments`). You change a frame's code in a program (topic `files`: seconds), or ask Dessn's design agent to do it for you (topic `push`). What Dessn's agents did on a frame or page: topic `agents`. Bringing in a Claude Design export: topic `claude-design`.
+Design comments are the designers' feedback: `canvas.comments` reads them, `canvas.replyComment` answers one as the user's coding agent (people are notified), and `canvas.resolveComment` resolves it once the work is verified (topic `comments`). You change a frame's code in a program (topic `files`: seconds); Dessn's design agent does it when the person asks for that agent (topic `push`). What Dessn's agents did on a frame or page: topic `agents`. Bringing in a Claude Design export: topic `claude-design`.
 
 ## Safety
 
@@ -109,4 +109,4 @@ A failed tool call returns `{"error":{"code","message","retry","retryAfterMs","n
 
 ## Guide topics
 
-`start`; `program` (use_dessn's API: every method, keys, limits); `design` (how Dessn's own design agent designs); `board` (write on a page), `comments`, `design-system`, `files` (a frame's code), `implement-frame`, `canvas` (read and picture a canvas), `push` (ask Dessn's design agent to do it for you), `agents` (what agents did), `claude-design`, `taste` (a new design or a bold change), `setup` (set Dessn up with the user), `links`, `errors`, `legacy`, `connect` (each client's sign-in). Pass the `hash` you already have as `knownHash` to skip a topic that has not changed. This page is also served at `https://mcp.dessn.ai/skill.md`.
+`start`; `program` (use_dessn's API: every method, keys, limits); `design` (how Dessn's own design agent designs); `board` (write on a page), `comments`, `design-system`, `files` (a frame's code), `implement-frame`, `canvas` (read and picture a canvas), `push` (hand an ask to Dessn's design agent when the person asks for it), `agents` (what agents did), `claude-design`, `taste` (a new design or a bold change), `setup` (set Dessn up with the user), `links`, `errors`, `legacy`, `connect` (each client's sign-in). Pass the `hash` you already have as `knownHash` to skip a topic that has not changed. This page is also served at `https://mcp.dessn.ai/skill.md`.

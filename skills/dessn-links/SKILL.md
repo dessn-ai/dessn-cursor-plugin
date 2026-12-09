@@ -22,7 +22,7 @@ A page link, or a frame's (`?frameId=`, `/w/share/`), is `use_dessn`'s `page`: t
 | a page link + `?region=<x>,<y>,<w>,<h>` | a part of the board: `selection` names the frames in it, with its picture |
 | a page link + `?sel=<id>` | a selection Dessn saved for an agent (Open in Claude Code makes one): `selection` as above |
 | a page link + `?comment=<commentId>` | a design comment, shown with its frame |
-| a page link + `/threads/<threadId>` | a conversation on the page: read tools give its page (its messages are not available over MCP); `dessn_design_send` follows up in it |
+| a page link + `/threads/<threadId>` | the page, with one of its design-agent conversations open beside it in Dessn (the link a person copies while a chat is open): read and change the page as with its page link (the conversation's messages are not available over MCP); a `dessn_design_send` to it, when the person asks for Dessn's design agent, follows up in that conversation |
 | `/w/share/<pageId>/<frameId>` | one frame, as shared; with `?layer=` or `?sel=` (Open in Claude Code with elements picked), those elements as `selection` |
 | `/p/<team>/<slug>` | a published frame, or a page's view link |
 

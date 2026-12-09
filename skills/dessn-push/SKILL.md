@@ -1,15 +1,15 @@
 ---
 name: dessn-push
-description: Ask Dessn's own design agent to make a change - what to send it (the ask, references, files), how a run goes for minutes on the person's page, following its status and replies, and when doing it yourself in a program is the better way. Use when the person asks Dessn's design agent for a design, or the connection can't write a frame's code.
+description: Hand an ask to Dessn's own design agent when the person asks for that agent - what to send it (the ask, references, files), how a run goes for minutes on the person's page, following its status and replies. Use when the person asks for Dessn's design agent, or the connection can't write a frame's code and the person wants that agent to make the change.
 ---
 
-# Ask Dessn's design agent for changes
+# Hand an ask to Dessn's design agent
 
 Pushing a local checkout or commit onto a frame is not this topic: it is `dessn_files_write` with `patch` (`git diff` against `at.upstream.commit`), topic `files` and skill dessn-sync.
 
-Dessn's design agent can change the code of frames on a canvas for you: one option beside doing it yourself. It builds from the project's own Library surfaces and components, in isolated copies of the user's repository; it never touches your local files.
+Dessn's design agent is another agent the person can ask for by name: given their ask, it changes the code of frames on a canvas. Every other ask is yours to do in programs (below). It builds from the project's own Library surfaces and components, in isolated copies of the user's repository; it never touches your local files.
 
-## Doing it yourself: one program (the usual way)
+## Doing it yourself: one program
 
 A change you can write in code, you make yourself in one `use_dessn` program, in seconds, with no design run: a copy of the frame beside it, its code edited, its picture looked at, a caption saying what changed.
 
@@ -26,11 +26,11 @@ async () => {
 }
 ```
 
-Asking the design agent instead is your call: `dessn_design_send` is a tool of its own (it runs 3-10 minutes as the person, so it is their go-ahead, never a program's); a program follows its runs with `canvas.designStatus({ runIds })` and `canvas.agentMessages({ id })`. Topic `files` has a frame's code in full.
+When the person asks for Dessn's design agent, `dessn_design_send` hands it the ask, a tool of its own (it runs 3-10 minutes as the person, so it is their call, never a program's); a program follows its runs with `canvas.designStatus({ runIds })` and `canvas.agentMessages({ id })`. Topic `files` has a frame's code in full.
 
 ## Before you send
 
-- `dessn_design_send` needs the `dessn:agent` permission. A design run takes 3-10 minutes. When they asked for this design, their ask is the go-ahead; a run they didn't ask for (an extra direction, a big change beyond the ask) is worth checking with them first.
+- `dessn_design_send` needs the `dessn:agent` permission. A design run takes 3-10 minutes as the person: it starts from their ask for Dessn's design agent, and a run they didn't ask for (an extra direction, a big change beyond the ask) waits for their word.
 - The project needs a saved Library version (`libraryReady` in `dessn_projects_search`), and the user needs edit access to the page.
 - Never send to the Library page: it holds the saved surfaces. Send to a design page, or to a new one.
 

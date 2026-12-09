@@ -73,7 +73,7 @@ Nodes read and write in one shape: `{ id, type, title, x, y, width, height }`. A
 Tools of their own, outside programs, each for a reason:
 
 - `dessn_projects_search`: before there is a link for a program to run on (a project's link runs it on its first page; `canvas.createPage` makes another). `dessn_pages_create` with `newProject`: a project that doesn't exist yet.
-- `dessn_design_send`: Dessn's design agent makes the change for you (3 to 10 minutes a run, the person's call: their ask for this design is the go-ahead); `canvas.designStatus` in a program follows it.
+- `dessn_design_send`: hands the ask to Dessn's design agent, for when the person asks for that agent (3 to 10 minutes a run); `canvas.designStatus` in a program follows it. An ask that doesn't name it is yours to do in programs.
 - `dessn_files_write` with `patch`: a local checkout pushed onto a frame (skill **dessn-sync**); and with `at: { site, page }`, a live site as a frame.
 - Sharing, who sees a page or a frame's link: dessn_share, a tool of its own where the connection lists one.
 - A session whose program has no `f.files` (its connection can't write a frame's code) still runs programs on the board: it reads code with `dessn_files_read` (`dessn_guide` topic `files` has search too), and asks the design agent for the change.
@@ -86,7 +86,7 @@ Whether you write a frame's code is what your connection can do, not which clien
 - **An HTML frame** (`from: { html }`) is drawn, sharp and editable, with no Play and no JavaScript (nothing in it runs; its links open): for notes, annotations and visuals, such as an OG image, slides or a moodboard. A mock of a UI change, or something people can click and play (a page, a flow, a form, a component gallery), is a frame of the app: on a project with its code, a copy of the frame of the screen it changes, with the change written in its code. An HTML frame that looks like app UI is made and answered with `instead`: the surface to copy, and the call.
 - **An image** is a picture: a photo, a logo, a screenshot kept as a reference. The app's own UI rendered on your computer and uploaded plays nothing and goes stale.
 
-You do the design work yourself: a program edits a copy in seconds and you see each result at once. Asking the design agent instead is one option, your call: it works on its own for 3 to 10 minutes while you follow it (`dessn_guide` topic `push`).
+You do the design work yourself: a program edits a copy in seconds and you see each result at once. Dessn's design agent is there for when the person asks for it: given their ask, it works on its own for 3 to 10 minutes while you follow it (`dessn_guide` topic `push`).
 
 ## Which skill next
 
@@ -113,7 +113,7 @@ You do the design work yourself: a program edits a copy in seconds and you see e
 - **dessn-mocks**: Render and exercise the application's real routes and components with Dessn's mocking layer, and supply the data, auth, network, feature flags, consent and stored state they need through dessn.mocks.
 - **dessn-os-surfaces**: macOS surfaces of an Electron app, drawn from its real main-process code - menu bar, tray menu or custom tray panel, notifications, dialogs, dock and window chrome - in named app states (scenarios).
 - **dessn-project-design-system**: A Dessn project's design system read for a job - the app's own components for a piece of UI with file, line, props and where each is used, its tokens by role, and its patterns, so a change reuses what the app has.
-- **dessn-push**: Ask Dessn's own design agent to make a change - what to send it (the ask, references, files), how a run goes for minutes on the person's page, following its status and replies, and when doing it yourself in a program is the better way.
+- **dessn-push**: Hand an ask to Dessn's own design agent when the person asks for that agent - what to send it (the ask, references, files), how a run goes for minutes on the person's page, following its status and replies.
 - **dessn-real-ui**: Change an existing app's real UI in a Dessn frame - find the screen and the code behind it, write the change in a copy of its frame, check its build and picture, and put it beside the original.
 - **dessn-setup**: Set Dessn up with the person - connect their GitHub repository or upload their app's folder, follow the setup until their Library is ready, and put the first frames of their app on a page.
 - **dessn-start**: Start here on the Dessn MCP (create.dessn.ai), a design canvas where every frame is the person's real app running live from their own code.

@@ -26,7 +26,7 @@ async () => {
 }
 ```
 
-The new screen sits inside the app, so the app's global styles reach it (rules on `body`, `header`, `main`, `a`): give the page a root class, scope its styles under it, and look for what leaked in the first picture (a header boxed in white, a margin the app gives `main`). Dessn's design agent can make it for you instead (`dessn_design_send`): 3 to 10 minutes a run.
+The new screen sits inside the app, so the app's global styles reach it (rules on `body`, `header`, `main`, `a`): give the page a root class, scope its styles under it, and look for what leaked in the first picture (a header boxed in white, a margin the app gives `main`). When the person asks for Dessn's design agent to make it, `dessn_design_send` hands it the ask: 3 to 10 minutes a run.
 
 ## A brief first
 

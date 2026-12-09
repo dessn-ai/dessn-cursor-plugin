@@ -124,7 +124,7 @@ In one program, its reads side by side (`Promise.all`):
 - Frames fit their pages by themselves: a copy made without a height takes its page's height again after each write (at most 11,000 px).
 - Time: an edit takes about 5 to 15 seconds with its build and picture; writing out a 300-line file costs you about half a minute of output where an edit costs a second or two. Edits to different copies don't depend on each other: one program writes them all.
 - New files are fine (an extracted component, a variant of one): put them where the app keeps its components, in its own style, and import them where they render.
-- A sign-in that may not write a frame's code (its edit is refused) asks Dessn's design agent, as the person: `dessn_design_send({ target: <page or frame link>, message, edit? })`, a tool of its own because it is the person's call (it runs 3 to 10 minutes); `canvas.designStatus({ runIds })` follows it in a program. One run makes several frames, so the variations of one ask go in one run.
+- A sign-in that may not write a frame's code (its edit is refused) says so to the person, with what lifts it (the refusal says), and asks whether they want Dessn's design agent to make the change: `dessn_design_send({ target: <page or frame link>, message, edit? })`, a tool of its own because it is the person's call (it runs 3 to 10 minutes); `canvas.designStatus({ runIds })` follows it in a program. One run makes several frames, so the variations of one ask go in one run.
 - An empty, error or loading state of an app whose data is in its code (a list in a component, a sample file) is an edit to the copy: its data or a branch, seconds. Data the app fetches is a mock you write in its `dessn.mocks/`.
 
 ### When the mock data has to act
@@ -273,6 +273,6 @@ Fix what is wrong with another edit to that copy, then look again. A board is ju
 
 ## When someone is there to ask
 
-A design run takes 3-10 minutes. When the person asked for this design, their ask is the go-ahead. A design run they didn't ask for, such as an extra direction or a big change beyond the ask, is worth checking with them first, and so are writing a frame on a page others use (rather than a copy) and deleting anything. Working unattended, take the reversible path (copies beside the original on the person's page, your own direct edits) and say what you chose.
+A design run (dessn_design_send) is Dessn's design agent working for 3-10 minutes as the person: it is for when they ask for that agent; any other ask is yours to do in programs. Worth checking with them first: writing a frame on a page others use (rather than a copy) and deleting anything. Working unattended, take the reversible path (copies beside the original on the person's page, your own direct edits) and say what you chose.
 
 Every method with what it takes: `codemode.describe()` in a program, `dessn_guide` topic `program`; the craft: topics `board`, `files` and `design-system`.

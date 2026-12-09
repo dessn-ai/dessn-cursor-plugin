@@ -48,7 +48,7 @@ Edit it back in another program, or put back an earlier version: `dessn_files_wr
 
 If a program's `f.files` works, this section isn't yours: write the copy's code yourself, as above. A session whose connection can't write a frame's code still runs programs on the board (screens, copies, captions, `canvas.frameCode` for what a frame changed) but has no `f.files`. For it, reading code is `dessn_files_read({ at, path })`, a tool of its own (`dessn_guide` topic `files` has search too), and the change itself is one of:
 
-- Dessn's design agent makes it: `dessn_design_send` with the copy's page, the file and line you found, and the exact change (3 to 10 minutes; their ask is the go-ahead), followed by `canvas.designStatus` in a program; or
+- Dessn's design agent makes it, when the person wants that agent: `dessn_design_send` with the copy's page, the file and line you found, and the exact change (3 to 10 minutes), followed by `canvas.designStatus` in a program; or
 - the person signs in from a client whose connection can (https://mcp.dessn.ai/install has each one's line).
 
 ## Good to know
