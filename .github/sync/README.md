@@ -30,8 +30,9 @@ Each answer comes with a link to a Dessn page you can open, click through and sh
 ## What's inside
 
 - **The Dessn MCP** (`.mcp.json`): `https://mcp.dessn.ai/mcp`, signed in with your Dessn account.
-- **Skills** (`skills/`): `dessn` (start here), `dessn-design`, `dessn-board`, `dessn-audit`, `dessn-design-system`,
-  `dessn-sync`, `dessn-cloud-code`, and Dessn's how-tos as `dessn-*` skills.
+- **Skills** (`skills/`): `dessn` (start here), `dessn-design`, `dessn-audit`, `dessn-design-system`, `dessn-flows-plan`,
+  `dessn-mocks`, `dessn-history`, `dessn-os-surfaces`, `dessn-sync`, `dessn-git-sync`, `dessn-implement-frame`, `dessn-push`
+  and `dessn-claude-design`.
 
 ## What it runs and what it reaches
 

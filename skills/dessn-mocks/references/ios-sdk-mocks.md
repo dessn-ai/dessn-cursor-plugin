@@ -1,52 +1,28 @@
 # iOS apps: SDK mocks, the container, device state and the kit
 
-Contents: SDK mocks in Swift · SDKs that ship only as Apple binaries: stand-ins · The app's container: files, UserDefaults,
-app groups · Camera, photos and media · Device state per screen · The kit and what is on the VM · Requests no mock answers
-
 ## SDK mocks in Swift
 
-An iOS app's requests are answered by the same `dessn.mocks/` store (HTTP, GraphQL, switches, data, `container`). An SDK that talks to its own backend (Firebase, RevenueCat, Superwall, Stripe, Braze, Sentry, Mixpanel, Amplitude, Segment, RudderStack, Customer.io, AppsFlyer, PostHog, OneSignal, Iterable, Dub, Google Sign-In; `ios-mocks list` has them all) is replaced whole at build time by a Swift mock in `.dessn/mocks/<Name>/`: the SDK's own modules and public API, compiled in the real SDK's place, so the app's code is untouched. Its behaviour reads this store:
+dessn.mocks/ answers iOS too. An SDK with a backend (Firebase, RevenueCat, Stripe, Sentry…: ios-mocks list) builds as a Swift mock in .dessn/mocks/<Name>/ (its modules and public API; app code untouched) reading:
 
-- Its data is `dessn.mocks/data/<id>.data.mock.ts`, the same collections as on the web: a Firestore collection is the `mock.data` collection of that id, the signed-in user is the `session` row `current`, Remote Config keys are `remoteConfig` rows, RevenueCat offerings, products and entitlements are rows. Change a screen's data with `dataWrite` like any collection: no build.
-- Its switches are in `dessn.mocks/native/<id>.mock.ts` (`auth`: signedIn, signedOut, signInFails; `plan`: free, pro, trial; purchase and offerings outcomes...). `setSwitches` flips them on a frame: the SDK mocks hear the change and fire the app's own listeners (auth state, snapshot listeners, customer-info updates), so the frame updates in place, as on the web.
-- `/opt/dessn-ios/bin/ios-mocks list | detect /workspace | add /workspace <Name> | status /workspace` in the sandbox lists the library, what fits the app, lays a mock and says what each one does not cover. A mock's Swift is the app's to edit when a screen needs a richer answer than the mock gives: an edit rebuilds only that file.
+- Data: dessn.mocks/data/<id>.data.mock.ts: Firestore collections are same-id mock.data ones, the user the session row current, Remote Config remoteConfig rows, RevenueCat offerings, products and entitlements rows; dataWrite needs no build.
+- Rows you write (none generated, e.g. Firestore behind an app wrapper) fill every drawn feature, as one real account. Trace each optional a view unwraps (if let, ?? placeholder) to its document, also one read by key or by path, and write it. Each chat, feed entry and sibling list gets its own time. Images: the app's record URLs, else bundled art served by /work/dessn-ios/run/ios-graphql-mocks.py --repo . --serve-art <image set names> (python3 -I; writes dessn.mocks/app-art.mock.ts); its --facts lists each data file's gaps.
+- Switches: dessn.mocks/native/<id>.mock.ts (auth: signedIn, signedOut, signInFails; plan: free, pro, trial; purchase, offerings...). setSwitches fires the app's listeners (auth, snapshots, customer-info) in place.
+- /opt/dessn-ios/bin/ios-mocks list, detect, add <Name> or status (with /workspace): library, fit, add, gaps. Edit a mock's Swift for richer answers (only that file rebuilds).
 
 ## SDKs that ship only as Apple binaries: stand-ins
 
-An SDK that ships only as an `.xcframework` (Braze, Rive, AppsFlyer, an in-house SDK, a Kotlin Multiplatform data layer) has no
-WebAssembly build, so the build links a stand-in in its place. Stand-ins live in the repository at
-`.dessn/shims/stand-ins/<Module>/`, and the build lists them in `ios.build.binaryStandIns`. There are two kinds:
+An .xcframework-only SDK (Braze, Rive, AppsFlyer, in-house, a Kotlin Multiplatform data layer) has no WebAssembly build, so the build links a stand-in from .dessn/shims/stand-ins/<Module>/, listed in ios.build.binaryStandIns:
 
-- **A Swift-only SDK** gets a Swift package with the SDK's module name: `Package.swift`, `Sources/<Module>/<Module>.swift` (every
-  public declaration of the SDK's interface, with an inert body: Void does nothing, Optional is nil, numbers 0, Bool false, String
-  "", collections empty, a completion handler called once on the main queue) and `dessn-standin.json`, its record (`notInert`:
-  what still traps; `shows`: what the board says it shows, e.g. "Its feed shows three sample sessions Dessn made up."). It is
-  ordinary source: edit `<Module>.swift` so a screen shows data, and set `shows` to say what you made up. An edited file is kept.
-- **An SDK with an Objective-C half** (Kotlin/Native with SKIE, mixed Objective-C and Swift, plain Objective-C) gets a BODY stand-in
-  (`dessn-binary-bodies@1`): the kit keeps stubbing the SDK from its headers inside the build, and three files in its folder are the
-  answers it puts into that stub:
-  - `<M>.swift`: Swift compiled into the stub, with the SDK's own declarations in scope (helpers, sample values).
-  - `<M>.objc.m`: `@implementation SomeClass (DessnStandin)` methods that replace the generated ones.
-  - `<M>.bodies.json`: `{"bodies": {"<decl>": "<Swift body>"}, "members": {"<Type>": ["<Swift line>", …]}}`, keyed by the
-    declarations the build's stub lists in `<M>.stub.tsv` (in its build folder).
-  The build writes a Kotlin Multiplatform data layer's body stand-in itself, seeded with the app's uses of it (`uses`), its status
-  `open` until its bodies answer.
+- **Swift-only SDK**: a package of its module name: Package.swift, Sources/<Module>/<Module>.swift (every public declaration inert: nil, 0, false, "", empty, completions called once on the main queue) and dessn-standin.json (notInert: what traps; shows: board line, e.g. "Its feed shows three sample sessions Dessn made up."). Edit <Module>.swift for data and set shows; edits are kept.
+- **An Objective-C half** (Kotlin/Native with SKIE, mixed, plain Objective-C): a BODY stand-in (dessn-binary-bodies@1), a header stub answering from <M>.swift (Swift with SDK declarations in scope), <M>.objc.m (replacement methods in an @implementation SomeClass (DessnStandin) category) and <M>.bodies.json (`{"bodies": {"<decl>": "<Swift body>"}, "members": {"<Type>": ["<Swift line>", …]}}`, keyed by declarations in the build folder's <M>.stub.tsv). The build writes a Kotlin Multiplatform layer's (seeded from the app's uses; open until bodies answer).
 
-`/opt/dessn-ios/bin/ios-standins.py status /workspace` lists the tree's stand-ins, what each still leaves inert and which files are
-edited; `make /workspace - <path/to/X.xcframework>` writes a stand-in for an SDK the build did not name. The build's answer says which
-SDKs it stood in and what each shows. The files under the build's `.xcp/xc/binsdk/` (`*.repo-standin.json`, `*.stub.map.json`,
-`stub.log`) are the kit's working state for that build, renamed with each kit: read the stand-in's folder and the build's answer instead.
+/opt/dessn-ios/bin/ios-standins.py status /workspace: stand-ins, what is inert, edited files; make /workspace - <path/to/X.xcframework> adds one the build did not name. Read the build's answer and the stand-in folder, not the kit state in .xcp/xc/binsdk/, renamed each kit.
 
 ## The app's container: files, UserDefaults, app groups
 
-An app that keeps its data on the phone (a JSON file in Documents or an app group, a SQLite or SwiftData store) asks no
-server, so HTTP mocks never reach it. The container is a disk inside the running app, not files on the VM: nothing under
-`/work` or `/opt` is it, and the shell can't read it. Every launch starts from an empty container plus the files a mock
-file's default export declares, on the disk before the app's first instruction:
+HTTP mocks never reach on-phone data (JSON in Documents or an app group, SQLite, SwiftData). The container is a disk inside the running app, not readable from the shell. Each launch starts empty plus, before the app runs, a mock's declared files:
 
 ```ts
-import { defineMock, mock } from '@dessn/mocking'
-const transactions = mock.data('transactions', [/* rows */])
 export default defineMock({
   behaviors: [],
   container: {
@@ -54,7 +30,7 @@ export default defineMock({
       'Documents/settings.json': { theme: 'dark' },                              // any other value: written as JSON
       'Documents/notes.txt': 'Buy milk',                                         // a string: written as it is (UTF-8)
       'group.com.example.shared/transactions.json': () => transactions,         // a function: called at each launch
-      'Library/Application Support/DessnMock/store.json': transactions,         // a collection: its rows as JSON
+      'Library/Application Support/DessnMock/store.json': transactions,         // a mock.data collection: its rows as JSON
       'Library/DessnCamera/feed.jpg': jpegBytes,                                 // bytes: a Uint8Array or ArrayBuffer
     },
     defaults: {
@@ -65,74 +41,41 @@ export default defineMock({
 })
 ```
 
-- A path is relative to the app's container (`Documents/x.json`, `Library/Application Support/x.db`, `tmp/x`), or, when
-  its first part is an app group id (`group.` and at least two more parts, as in the entitlement), to that group's
-  container: what `containerURL(forSecurityApplicationGroupIdentifier:)` answers. A source is a string, bytes, a
-  `mock.data` collection, any other value (JSON), or a function returning one of those (`MockContainer` in
-  `types/@dessn/mocking/types.d.ts`), so a switch or an edited row changes what the app
-  finds at its next launch. Dessn's own SDK mocks keep theirs at `Library/Application Support/DessnMock/<sdk>.json`.
-- What the app writes while it runs stays for that run; a saved state restores the disk as it was when it was saved.
-  Nothing the app writes reaches the repository. A path declared twice, an absolute path or `..` is an error the boot
-  logs (`[dessn host] container: …`); the other files are still written.
-- UserDefaults (`standard`, `@AppStorage`, `UserDefaults(suiteName:)`, an app group's too) reads its domain's property
-  list at launch, as iOS: `container.defaults` is domain -> keys, written where iOS keeps them
-  (`Library/Preferences/<domain>.plist`, in the group's container for a `group.` domain). The app's own domain is its
-  bundle id (`PRODUCT_BUNDLE_IDENTIFIER`); a suite's is its name; a suite named the app's own bundle id reads nothing (iOS).
-  Keys hold strings, numbers (integers stay integers), booleans, `Date`s, bytes, arrays and objects of those. What the app
-  writes goes back to that file for the run. A screen's launch arguments (`-hasOnboarded YES` in its `args`) still win
-  over the stored value, as on iOS; use them for one screen's state and `defaults` for what every launch starts with.
-- The widgets and app extensions the kit hosts run in the app's own process: they see the same disk, app group folders
-  and UserDefaults suites. A watch app does not run.
-- On the web the counterpart is `mock.localStore.*` (`types/@dessn/mocking/local-store.d.ts`).
+- Paths are container-relative (Documents/x.json, Library/Application Support/x.db, tmp/x), or, after an app group id (group. plus two parts), the group's. Sources are typed as MockContainer (types/@dessn/mocking/types.d.ts); switches and row edits apply next launch. SDK mocks keep theirs at Library/Application Support/DessnMock/<sdk>.json.
+- App writes last the run (a saved state restores the disk), never the repository. Duplicate or absolute paths and .. are logged at boot ([dessn host] container: …); other files land.
+- UserDefaults (standard, @AppStorage, suiteName) reads its domain's plist at launch; container.defaults is written to Library/Preferences/<domain>.plist (the group's container for group.). Domains: the bundle id (PRODUCT_BUNDLE_IDENTIFIER) or a suite's name. Launch arguments (-hasOnboarded YES in args) beat stored values: one screen's state; defaults is every launch's.
+- Hosted widgets and extensions share the app's process, disk, groups, suites. Watch apps don't run. Web: mock.localStore.
 
 ## Camera, photos and media
 
-- The kit's camera answers as a phone's (AVCaptureSession and its preview layer, AVCapturePhotoOutput,
-  UIImagePickerController's camera). What it sees is a drawn landscape unless the container holds a picture at
-  `Library/DessnCamera/feed.jpg` (or `.png`): put one there with `container.files` (bytes). A photo the app takes is
-  that picture. A code held up to the camera (barcode, QR) is the frame's `dessn_cam=<symbology>:<payload>` route
-  setting (below).
-- Any other media the app reads from its container (a recording in Documents, a video it imports, a downloaded image)
-  is a `container.files` entry with its bytes; media it ships in its bundle is already there.
+- The camera acts as a phone's (AVCaptureSession, its preview layer, AVCapturePhotoOutput, UIImagePickerController). It sees a drawn landscape unless container.files has bytes at Library/DessnCamera/feed.jpg (or .png), which photos taken are. A barcode or QR it sees: the route's dessn_cam=<symbology>:<payload>.
+- Other media the app reads (a recording, imported video, downloaded image) is a container.files entry; bundled media is there.
 
 ## Device state per screen
 
-- A screen of `setup.iosSurfaces` is `{ id, label?, args, env?, steps?, switch? }`. `env` is `{ <section>: { <key>:
-  value } }` over the device's boot state: `permissions` (each service the kit reads: `camera`, `microphone`, `photos`,
-  `photos.addOnly`, `location`, `contacts`, `notifications`, `motion`, `speech`, `tracking`… with `authorized`,
-  `denied`, `limited`, `whenInUse`, `provisional`, `notDetermined`; a screen past a permission declares it granted, a
-  screen about the first ask `notDetermined`), and `process` (the app's environment variables, what an Xcode scheme's
-  "Environment Variables" and `ProcessInfo.processInfo.environment` give it).
-- A frame's route carries device settings beside the screen's own params: `dessn_appearance`, `dessn_lang`,
-  `dessn_dir`, `dessn_text`, `dessn_device`, `dessn_tz`, `dessn_loc=<lat>,<lon>[,<heading>]` (Location; `none`: no
-  fix), `dessn_health=new|allowed|denied|athlete|sedentary` (what Health holds), `dessn_ai=<text or JSON>` (the
-  on-device model's answer), `dessn_speech=<words>`, `dessn_coreml=<label>,…`, `dessn_cam=<symbology>:<payload>`.
-  Each variant is its own frame.
-- Grants the person gives in Play are kept per app on that device across launches, as an iPhone keeps them.
+- A setup.iosSurfaces screen is { id, label?, args, env?, steps?, switch? }; env has permissions (camera, microphone, photos, photos.addOnly, location, contacts, notifications, motion, speech, tracking… as authorized, denied, limited, whenInUse, provisional or notDetermined; granted past the ask, notDetermined for the ask) and process (env vars, as an Xcode scheme's).
+- Route settings: dessn_appearance, dessn_lang, dessn_dir, dessn_text, dessn_device, dessn_tz, dessn_loc=<lat>,<lon>[,<heading>] (none: no fix), dessn_health=new|allowed|denied|athlete|sedentary, dessn_ai=<text or JSON> (on-device model), dessn_speech=<words>, dessn_coreml=<label>,…, dessn_cam=<symbology>:<payload>. Each variant is its own frame.
+- Play grants persist per app per device.
+
+## VPN apps and their network extension
+
+- NetworkExtension acts as an entitled iPhone: a configuration saves (first save asks, per permissions), loads; startVPNTunnel goes connecting then connected, stop the reverse. Configurations last one run: reach connected screens by steps (tap connect) or kept state. Kits before iOS 6.9.3.3 r76933b fail every save ("IPC failed").
+- The packet tunnel extension doesn't run; its messages arrive as POST https://dessn.local/__dessn/networkextension/<the tunnel's providerBundleIdentifier>, header X-Dessn-Network-Extension: start (JSON options from startVPNTunnel(options:)) or provider-message (the exact bytes of sendProviderMessage). A 2xx body is the reply, else nil; unanswered, screens show zeros.
+- Answer them in one mock typed from the app's tunnel message enum and response structs: counters growing per poll, plausible hosts, routes naming the start configuration.
 
 ## The kit and what is on the VM
 
-- `/opt/dessn-ios/FRAMEWORKS.md` says, for every Apple framework, what this VM's kit does with it: supported, partial
-  (with what is missing: classes, Swift types, members, C functions), inert (it builds and launches, and does nothing),
-  or not supported, measured from the kit itself at its cut, with its kit notes (what is simulated or answers empty:
-  Screen Time, HealthKit samples, iCloud...). `frameworks.json` beside it lists every missing name. Read it before
-  writing against a framework, and trust it over any older note: it is regenerated with each kit.
-- A VM whose kit is older than that file has no `FRAMEWORKS.md`: there, the build answers. `import FamilyControls` (or the
-  type you need) in one file and read what the build says; after a build, `.xcp/selaudit.json` in its build folder lists what it
-  reached that the kit lacks (`unimplemented` selectors, `stubs` with the app's file and line), and `iosSurfaces` names
-  what did not compile or link.
-- `/opt/dessn-ios/bin/ios-mocks` is the public command (above). The rest of `/opt/dessn-ios`, `/opt/dessn-xcp-kit` and
-  `/opt/forkdist` is the kit's own tree (its frameworks, its runners, its scripts): internal, renamed with each kit
-  release, and no contract an app or a mock writes against. A mock's TypeScript (the switches in `dessn.mocks/native/`,
-  the data, `container`) is typed by `'@dessn/mocking'` (`types/` in this skill); a Swift SDK mock's API is the real
-  SDK's own.
-- A framework the kit lacks, or lacks a part of, is Dessn's to add, not the app's to work around: design the screen
-  with the data it needs mocked, and name the framework in your report.
+- /opt/dessn-ios/FRAMEWORKS.md rates Apple frameworks: supported, partial (missing classes, types, members, C functions), inert (builds, launches, does nothing) or not supported, and what is simulated or empty (Screen Time, HealthKit samples, iCloud...); frameworks.json lists missing names. Read it first; it is per kit and beats older notes.
+- Older kits lack it: import the framework in a file and build; the build folder's .xcp/selaudit.json lists what the kit lacks, and iosSurfaces names what did not compile or link.
+- /opt/dessn-ios/bin/ios-mocks is public; the rest of /opt/dessn-ios, /opt/dessn-xcp-kit and /opt/forkdist is kit-internal, renamed each release. Mock TypeScript is typed by '@dessn/mocking' (this skill's types/); a Swift mock's API is the real SDK's.
+- A missing framework (or part) is Dessn's to add, not the app's to work around: mock the data and name it in your report.
 
 ## Requests no mock answers
 
-An iOS request no mock answers never leaves the app, and the app gets what a real network would give it with nobody's server behind the request, never a status a phone doesn't see:
-- a web sign-in's authorize request (a GET with `redirect_uri` and `client_id` or `response_type`, as `ASWebAuthenticationSession` opens it) is answered as the provider does once the person consents: a 302 to `redirect_uri` with a `code` and the request's `state` (`response_type=token`: an access token in the fragment). The session completes with that callback, and the token request for that code (`grant_type=authorization_code`, or `refresh_token` for the refresh token issued with it) gets a token JSON (`access_token`, `token_type`, `expires_in`, `refresh_token`); An answer the app's own decoder refuses is as empty as no answer: the app's `JSONDecoder` throws and the screen shows its error or empty state. Each such decode is in the app's log as `[dessn decode] {"type","error","path","detail",…}` and `iosSurfaces` answers `undecoded` per page: the Swift type it decoded into, DecodingError's case (`keyNotFound`: a key its model requires is missing; `valueNotFound`: `null` where its property isn't optional; `typeMismatch`: another JSON type), the coding path to the value, and the request and mock whose answer it was. Write a fixture from the type's own Codable model (its stored properties, `CodingKeys`, the decoder's `keyDecodingStrategy` and `dateDecodingStrategy`, any custom `init(from:)`), not from what the screen shows, and fix each one `undecoded` names before you save.
+An unanswered iOS request never leaves the app; it gets what a serverless network gives:
+- A web sign-in's authorize GET (redirect_uri and client_id or response_type, from ASWebAuthenticationSession) gets a consenting provider's 302 to redirect_uri with a code and the request's state (response_type=token: an access token in the fragment); its token request gets JSON (access_token, token_type, expires_in, refresh_token).
+- Anything else gets the offline error (NSURLErrorDomain -1009), still a missing mock: iosSurfaces' unanswered per page and `preview.requests({ failed: true })` list them (status 599, reason no-row). Answer each from the app's models (decoder type, test fixtures).
 
-A sign-in whose callback carries more than a code (an app's own OAuth service that calls back `myapp://auth?handoff_id=…`) is a mock on the URL the session opens that answers `new Response(null, { status: 302, headers: { Location: 'myapp://auth?handoff_id=…' } })`: the session completes with that URL. Put it under a switch (signedIn / signInFails / cancelled: no mock, a 200 page, and the person closes the sheet) to choose it per frame, and mock the app's own start and complete calls beside it.
-- anything else gets the error an offline phone gets (`NSURLErrorDomain` -1009, "The Internet connection appears to be offline."), so the screen shows the app's own offline or empty state. It is still a missing mock: `iosSurfaces` answers `unanswered` (per page, the requests its boot made that nothing answered) and `preview.requests({ failed: true })` lists them (status 599, reason `no-row`). Write each one's answer from the app's own models (the type its decoder reads, its tests' fixtures) so the screen shows its data.
+A callback carrying more than a code (myapp://auth?handoff_id=…) mocks the session's URL with a 302 Response whose Location is that callback. Switch it (signedIn, signInFails, cancelled); mock the app's start and complete calls too.
+
+A body the app's JSONDecoder refuses is as good as none: logged as [dessn decode], and iosSurfaces' undecoded per page gives the Swift type, DecodingError case (keyNotFound: a required key missing; valueNotFound: null for a non-optional; typeMismatch: another JSON type), coding path, request and mock. Fixtures follow the Codable model (stored properties, CodingKeys, key and date decoding strategies, custom init(from:)), not the screen; fix each undecoded before saving.
