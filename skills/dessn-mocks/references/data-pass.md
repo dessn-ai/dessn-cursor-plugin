@@ -23,8 +23,8 @@ With the data pass on, this replaces the "two or three realistic rows" and "5 to
 7. Logo resolvers and committed asset folders: use the names the resolver maps.
 8. Role and session gates (isInternal, role checks, nav config) and the flag call sites with their fallbacks.
 
-<!-- Evidence for the row counts below (2026-10-16, NOYO prod parity phase 1: handbook/reports/2026-10-16-noyo-prod-parity.html,
-     SYNTH.md C4, R8, R9): the line "Prefer two or three realistic rows" is one of the three paths SYNTH names for the data size.
+<!-- Evidence for the row counts below (a check of one app's frames against its production data): the line "Prefer two or
+     three realistic rows" was one of the three places the data size came from.
      Result: 141 of 161 collections held exactly 3 rows (median list 3 rows against a median page of 50, pages of 20, 25, 50 and
      100 in code), 4 carriers where prod lists 159, invented IDs and statuses, and placeholder logos while the repo held 177.
      62% of the 258 mismatches were data written by hand. The text lives here, behind the data pass's switch, because the skills
