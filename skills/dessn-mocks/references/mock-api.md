@@ -59,7 +59,7 @@ A server's writes into the page, read at boot (a JSON island, a meta tag, html o
 ```ts
 export const feedContext = mock.data('feedContext', [{ id: 'current', fan_id: 'f1c2', impersonator: null }])
 export default [
-  mock.document.island('mym-feed-context', feedContext, { row: 'current' }), // {"fan_id":"f1c2","impersonator":null}
+  mock.document.island('feed-context', feedContext, { row: 'current' }), // {"fan_id":"f1c2","impersonator":null}
   mock.document.meta('csrf-token', 'mock-csrf'),
   mock.document.attributes('body', { 'data-user-id': 'u_1' }),
   mock.document.global('__INITIAL_STATE__', () => ({ user: users.get('me') })),
